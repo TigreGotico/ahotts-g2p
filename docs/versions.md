@@ -1,16 +1,28 @@
-# AhoTTS engine versions
+# Choose an engine version
 
-AhoTTS is not a single phonemizer -- it has a real engine lineage, and
-different public Basque voices were phonemized by different generations. The
-output differs (most visibly in stress placement and diphthong handling), so
-`ahotts-g2p` is **version-aware**: `phonemize(..., version=...)` selects which
-engine to reproduce. The two public values are `classic` and `modern`. The
-default is `modern`.
+<!-- agent-hint
+covers: which engine version a voice needs and how the two differ
+source: ahotts_g2p/versions.py, ahotts_g2p/__init__.py
+generated: no
+verify: python -c "from ahotts_g2p import phonemize as p; assert p('horrek', version='classic') == 'orEk' and p('horrek') == 'Orek' and p('hori', version='classic') == 'Oɾi'"
+see: dialects.md
+-->
 
-* **`classic`** is the original AhoTTS engine, the one that phonemized the HiTZ
-  VITS voices.
-* **`modern`** is the StyleTTS-era `arrandi` build that phonemized
-  HiTZ/StyleTTS2-eu.
+This page tells you which `version` to pass for a given voice, and how the two engines differ. The default is `modern`.
+
+## Example
+
+```python
+from ahotts_g2p import phonemize
+
+print(phonemize("horrek", version="classic"))
+print(phonemize("horrek", version="modern"))
+```
+
+```text
+orEk
+Orek
+```
 
 ## The version table
 
@@ -32,7 +44,7 @@ implemented as a dialect rather than a version --
 
 ## How the versions relate
 
-`classic` and the 2025 `ahotts_common` rewrite are the **same linguistic
+`classic` and the `ahotts_common` rewrite are the **same linguistic
 engine** (the same `aholab/AhoTTS` repository at different commits): every
 `eu_*` source file is identical apart from the licence header and two additive
 config branches (`phtiparralde` and `StressDicSingleWords`).
@@ -58,7 +70,7 @@ Stress is shown as the capitalised vowel. "Glide" means diphthong offglide as
 | `berri` | `berI` | `berI` |
 | `hori` | `Oɾi` (1st, dict) | `oɾi` (unmarked here) |
 | `horrek` | `orEk` (2nd) | `Orek` (1st, dict) |
-| `hizkuntza` | `iʂkUntʂa` (2nd) | `IʂkunPa` (1st, dict) |
+| `hizkuntza` | `iʂkUnPa` (2nd) | `IʂkunPa` (1st, dict) |
 | `bai` | `bAj` (glide) | `bAj` (glide) |
 | `euskara` | `Ewskaɾa` (glide) | `Ewskaɾa` (glide) |
 
@@ -85,8 +97,6 @@ that path for the future.
 See [reverse-engineering.md](reverse-engineering.md) for how each version was
 identified from the binaries, and [accuracy.md](accuracy.md) for the verified
 parity figures.
-</content>
-</invoke>
 
 ---
-[← Usage](usage.md) · [Home](README.md) · [Dialects →](dialects.md)
+[← Usage](usage.md) · [Home](index.md) · [Dialects →](dialects.md)

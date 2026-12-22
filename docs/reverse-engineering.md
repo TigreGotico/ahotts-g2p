@@ -1,14 +1,21 @@
-# Reverse engineering: binary <-> source <-> model
+# Reverse engineering: source, binary and voice
+
+<!-- agent-hint
+covers: which AhoTTS source and binary each engine version follows
+source: ahotts_g2p/versions.py
+generated: no
+verify: python -c "from ahotts_g2p import phonemize as p; assert p('hori', version='classic') == 'Oɾi' and p('hori') == 'oɾi' and p('hizkuntza') == 'IʂkunPa'"
+see: licensing.md
+-->
 
 AhoTTS ships as several binaries built from related source trees, and different
-released models were phonemized by different binaries. This page maps that
-landscape: which source produced each binary, which binary phonemized each
+released models were phonemized by different binaries. This page maps the binaries: which source produced each binary, which binary phonemized each
 model, and how each version's signature is identified. It is the factual basis
 for the version definitions in [versions.md](versions.md).
 
 The public API exposes two engines, `classic` and `modern`. They sit on a real
 chronological lineage of three generations. `classic` is the original,
-first-generation engine. The 2025 `ahotts_common` `transcribe` mode is the
+first-generation engine. The `ahotts_common` `transcribe` mode is the
 un-shipped middle generation. `modern` is the StyleTTS-era build. Below, the
 generation labels **gen 1 (`classic`)**, **gen 2 (`transcribe`)**, and **gen 3
 (`modern`)** track that timeline, with `classic`/`modern` as the names a caller
@@ -19,12 +26,12 @@ passes to `phonemize(..., version=...)`.
 | id | source | what it is |
 |---|---|---|
 | aholab (gen 1, `classic`) | [aholab/AhoTTS](https://github.com/aholab/AhoTTS), original engine | the canonical AhoTTS C++ source, complete and public |
-| aholab (gen 2, `transcribe`) | [aholab/AhoTTS](https://github.com/aholab/AhoTTS), 2025 rewrite commit | the `ahotts_common` rewrite (same repo, later commit), a superset of the shipped binaries, whose `transcribe` mode is the un-shipped middle generation |
+| aholab (gen 2, `transcribe`) | [aholab/AhoTTS](https://github.com/aholab/AhoTTS), later rewrite commit | the `ahotts_common` rewrite (same repository, later commit), a superset of the shipped binaries, whose `transcribe` mode is the un-shipped middle generation |
 | ekaitz | [ekaitz-zarraga/AhoTTS](https://github.com/ekaitz-zarraga/AhoTTS) | a packaging fork of the original `aholab/AhoTTS` (CMake/portability only, no algorithmic change), what `pyAhoTTS` builds |
 | ahoNT | [hitz-zentroa/ahoNT](https://github.com/hitz-zentroa/ahoNT) | Python wrapper + prebuilt `modulo1y2.so` (es/eu/gl/ca). No C source. |
 | aHoTTS | [hitz-zentroa/aHoTTS](https://github.com/hitz-zentroa/aHoTTS) | VITS synth wrapper + prebuilt `ahotts/tts`. No C source. |
 | arrandi | [arrandi/phonemizer-eus-esp](https://huggingface.co/spaces/arrandi/phonemizer-eus-esp) | prebuilt `modulo1y2` (es/eu) + `eu_dicc_20250326.dic` + `eu_phonemizer.py` wrapper. No C source. |
-| ahotts_common | *not public* | the internal modern core behind ahoNT / aHoTTS / arrandi / the 2025 rewrite |
+| ahotts_common | *not public* | the internal modern core behind ahoNT / aHoTTS / arrandi / the rewrite |
 | Iparrahotsa | [aholab/AhoTTS_Iparrahotsa](https://github.com/aholab/AhoTTS_Iparrahotsa) | the **Northern (Iparralde) dialect** fork of the `classic` engine, with `PhTIparralde` enabled and a Northern `eu_dicc`. Complete public C++ source. Off the `classic`->`modern` line. |
 
 All four prebuilt binaries carry `StressDicSingleWords` + `PhTIparralde` build
@@ -46,7 +53,7 @@ Stress is shown as the capitalised vowel. "Glide" means diphthong offglide as
 `j`/`w` (or the VITS offglide ids 30/33). "Full-vowel" means the offglide is
 kept as plain `i`/`u`.
 
-| word | pyAhoTTS (gen 1, `classic`) | aholab 2025 *transcribe* (gen 2) | aHoTTS `tts` (VITS) | arrandi (gen 3, `modern`) |
+| word | pyAhoTTS (gen 1, `classic`) | aholab rewrite *transcribe* (gen 2) | aHoTTS `tts` (VITS) | arrandi (gen 3, `modern`) |
 |---|---|---|---|---|
 | hori | `Oɾi` (1st, dict) | `oɾI` (2nd, flat) | `Oɾi` (1st, dict) | `oɾi` (unmarked) |
 | horrek | `orEk` (2nd) | `orEk` (2nd) | `orEk` (2nd) | `Orek` (1st, dict) |
@@ -93,7 +100,7 @@ confirmed by the model's training distribution, which uses the newer dictionary'
 first-syllable stress (`horrek -> Orek`, `hizkuntza -> IʂkunPa`) -- the arrandi
 signature, which the original-dictionary binaries do not produce.
 
-The full-vowel-diphthong, flat-2nd-syllable output (the `aholab 2025
+The full-vowel-diphthong, flat-2nd-syllable output (the `aholab rewrite
 transcribe` column above) is the `transcribe`-mode path of the modern engine.
 The VITS tokenisation path of that same engine emits offglides and dictionary
 stress, so **no released model consumes the `transcribe`-mode output**. This is
@@ -103,4 +110,4 @@ mode, re-adding it is an informed change, since the column above states exactly
 what it produces, rather than a rediscovery.
 
 ---
-[← Methodology](methodology.md) · [Home](README.md) · [Accuracy →](accuracy.md)
+[← Accuracy](accuracy.md) · [Home](index.md) · [Licensing →](licensing.md)

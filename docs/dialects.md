@@ -1,68 +1,63 @@
-# Basque dialects: Northern (Iparralde / Iparrahotsa)
+# Use the Northern Basque dialect
 
-The standard `ahotts-g2p` Basque engine reproduces the Southern (Hegoalde,
-Batua) AhoTTS phonemizer. AhoTTS also ships a separate Northern-dialect engine,
-**AhoTTS_Iparrahotsa**, for the continental (Iparralde) varieties spoken in the
-French Basque Country. It is a fork of the `classic` engine with the
-`PhTIparralde` configuration enabled, and it is exposed here as a **dialect**:
+<!-- agent-hint
+covers: how to select the Northern dialect and what it changes
+source: ahotts_g2p/versions.py, ahotts_g2p/g2p.py
+generated: no
+verify: python -c "from ahotts_g2p import phonemize as p; assert p('egin zuen', dialect='northern') == 'eɣIn swen' and p('bortitz bat', dialect='northern') == 'boʁtIV bAt'"
+see: architecture.md
+-->
+
+The default engine follows Southern Basque. AhoTTS also has an engine for the continental (Iparralde) varieties, [AhoTTS_Iparrahotsa](https://github.com/aholab/AhoTTS_Iparrahotsa). `dialect="northern"` selects the port of it.
+
+## Example
 
 ```python
 from ahotts_g2p import phonemize
 
-phonemize("Euskara Euskal Herriko hizkuntza da.", lang="eu", dialect="northern")
-# 'Ewʂkaɾa ewʂkAl heʁIko hiskUnVa ðA'
+text = "Euskara Euskal Herriko hizkuntza da."
+print(phonemize(text, version="classic"))
+print(phonemize(text, dialect="northern"))
 ```
 
-`dialect="standard"` (the default) keeps the existing Southern behaviour, so all
-existing calls are unchanged. `dialect="northern"` is only valid for `lang="eu"`.
-Because the Northern engine is a single `classic`-lineage fork, it does not
-cross with the `classic`/`modern` versions; the `version` argument is ignored
-when `dialect="northern"`.
+```text
+Ewskaɾa ewskAl erIko iʂkUnPa ðA
+Ewʂkaɾa ewʂkAl heʁIko hiskUnVa ðA
+```
 
-## What makes it Northern
+The Northern engine is for `lang="eu"` only. It ignores `version`, because it is one fork of the `classic` engine.
 
-The Northern dialect differs from Southern Basque in its consonant and vowel
-inventory. The Iparrahotsa engine implements these as a set of grapheme-to-
-phoneme changes (gated on the `PhTIparralde` flag in the C source):
+## Differences
 
-| Feature | Southern | Northern |
-|---|---|---|
-| `h` | silent | **pronounced /h/** (except mid-word after p/k/l/n/c/t/r: *ekharri* -> *ekarri*) |
-| `ü` | /u/ | **French /y/** (*bürü* -> /byʁy/) |
-| `u` + `e` | two vowels | glide /w/ + e (one diphthong syllable: *zuen* is monosyllabic) |
-| strong `r` / `rr` | alveolar trill /r/ | **uvular /ʁ/** (tap /ɾ/ kept for *ur*/*zur* before a pause or consonant) |
-| `s` | /s̺/ (ʂ) | laminal /s̻/ (ʂ -> the laminal series) |
-| `z` | laminal /s̻/ | **/s/** |
-| `ts` (orthographic) | /ts/ | /tʂ/ |
-| `tz` (orthographic) | /tʂ/ | /ts/ |
-| `c` before e/i | /θ/ | /s̻/ |
-| `ch` | /tʃ/ | /ʃ/ |
-| `j`, `y`, `dd` | /ɟ̞/ or /ʝ/ | **voiced palatal stop /ɟ/** (no Castilian /x/ exceptions) |
-| `n`, `l` before a vowel | palatalise (/ɲ/, /ʎ/) | no palatalisation |
-| `tch` (trigraph) | -- | rewritten to `tx` (*Etcheberry* -> *Etxeberry*) |
-| word-final stop sandhi (st/ts/tz reductions) | applied | suppressed (*bortitz bat* keeps the affricate) |
+The symbols are the characters of the `native` alphabet. `C` is `tʃ`, `V` is `ts`, and `P` is `tʂ`.
 
-Stress is the same `classic` accentual-group machinery, driven by the Northern
-dictionary's `STR_MRK` marks. One audible consequence of the `u+e` diphthong:
-monosyllabic synthetic/auxiliary verbs such as *zuen*, *duen* lose their accent
-after a conjugated verb (*egin zuen* -> *eɣIn swen*), where the Southern engine,
-treating *zuen* as bisyllabic, keeps it (*eɣIn ʂuEn*).
+| Spelling or feature | Southern | Northern |
+| :--- | :--- | :--- |
+| `h` | silent | `h` (`ekharri` gives `ekAʁi`) |
+| `ü` | `u` | `y` (`bürü` gives `byʁy`) |
+| `u` + `e` | two vowels (`ʂuEn`) | a glide (`swEn`) |
+| strong `r` | `r` | `ʁ` |
+| `s` | `s` | `ʂ` |
+| `z` | `ʂ` | `s` |
+| `ts` | `V` | `P` |
+| `tz` | `P` | `V` |
+| `c` before `e` or `i` | `θ` | `ʂ` |
+| `ch` | `C` | `ʃ` |
+| `y` | `ʝ` | `ɟ` |
+| `n` or `l` after `i`, before a vowel | `ɲ`, `ʎ` | `n`, `l` |
+| word-final affricate before a consonant | `tz` and `st` reduce | the affricate stays (`bortitz bat` gives `boʁtIV bAt`) |
 
-## Phone inventory additions
+The Northern engine also rewrites the French spelling `tch` to `tx`. Stress uses the accentual-group rules of `classic` with the Northern dictionary. Because `u` + `e` is one syllable, short verbs such as `zuen` lose the accent after a conjugated verb: `egin zuen` gives `eɣIn swen`, and the Southern engine gives `eɣIn ʂuEn`.
 
-The Northern output adds three phones to the standard map (see
-[architecture.md](architecture.md) for the SAMPA/IPA tables):
+The Northern output adds three phones:
 
-| SAMPA | IPA | description |
-|---|---|---|
-| `R` | ʁ | uvular r |
-| `J\` | ɟ | voiced palatal stop |
-| `y` | y | French close front rounded vowel |
+| SAMPA | IPA | Sound |
+| :--- | :--- | :--- |
+| `R` | `ʁ` | uvular r |
+| `J\` | `ɟ` | voiced palatal stop |
+| `y` | `y` | close front rounded vowel |
 
-and pronounces `h` (/h/) and the laminal/apical sibilants that the Southern
-engine also has but distributes differently.
-
-## Source and provenance
+## Source
 
 * **Engine**: [AhoTTS_Iparrahotsa](https://github.com/aholab/AhoTTS_Iparrahotsa)
   (`libhtts`), Aholab (UPV/EHU) -- a fork of the `classic` AhoTTS engine with
@@ -76,48 +71,13 @@ engine also has but distributes differently.
 * **Encoding**: the engine expects WINDOWS-1252 (cp1252) input; the pure-Python
   port works on Unicode text directly, so no transcoding is needed at the API.
 
-## Accuracy
+## Behaviour that follows the C source
 
-Parity is measured against the AhoTTS_Iparrahotsa binary (driven through a
-`transcribe_text` C export), over the 430-sentence Basque corpus shipped as the
-`eu_northern_corpus.json` test fixture:
+- **Dropped consonant and stress.** When two `k` or two `s` meet across words, the second word loses its first consonant. The accent then moves one syllable earlier (`eu_phtr.cpp`).
+- **Word-final `ts`.** Before a consonant, the affricate reduces to `ʂ` (`eu_phtr.cpp`, case `s`).
+- **French names.** The Northern dictionary gives some names a SAMPA transcription with nasal vowels and a marked accent. The engine writes these as they are, for example `ole~pIk` for `Olympique`.
 
-* **word parity 99.61%**, **418/430 exact lines**.
-
-The Northern build faithfully reproduces, with explicit C citations:
-
-* **Post-(k-drop) stress** -- the cross-word `k+k` / `s+s` geminate collapse
-  (`eu_phtr.cpp` l.609-614, 879-889) deletes the *second* word's leading
-  consonant, making it vowel-initial; that silent leading segment shifts the
-  accent one syllable earlier, so an `OROK` head takes its first audible syllable
-  (*korrika* after *bakarrik* -> /Oʁika/) and a dictionary-`MRK` head has its
-  accent absorbed (*kanpo* after *...tik* -> /ampo/), mirroring the silent-`h`
-  shift. Southern does not shift here, so it is gated on `phtiparralde`.
-* **Word-final `ts` reduction** -- before a consonant the affricate reduces to
-  the laminal /ʂ/ (`eu_phtr.cpp` case `s`, l.853-866, *not* `!phtiparralde`),
-  unlike the `tz`/`st` reductions which Northern keeps.
-* **French / foreign proper-name transcriptions** -- the Northern dictionary
-  supplies dotted-SAMPA transcriptions with nasal vowels (`a~`/`e~`/`o~`) and an
-  acute tonic accent; these are emitted verbatim and stressed on the marked vowel
-  (*Olympique* -> /ole~pIk/, *Bayonnais* -> /bajonE/, *Constantin* ->
-  /ko~sta~tE/, *León* -> /leO/), including their declensions (eu_categ
-  TF_MRK-on-declension, l.206-228: *campusak* -> /kampyʂak/).
-
-The remaining residual lines are documented oracle-gaps / faithful-artifacts,
-not approximation hacks:
-
-* a few foreign-name declensions (*Argentinako*, *Cageren*) whose transcribed
-  stem the faithful searchBin does not surface from the Northern dictionary's
-  block layout (the binary does);
-* the closing-quote genitive `r` strength (*«nafar»en* -> /nafAʁen/), shared
-  with the Southern `classic` residual (the citation-quote join keeps the `r` strong in
-  the binary);
-* a handful of acronym / roman-letter spellings (`(C's)`, `SOV`, the spelled
-  letter `V` -> *uve*) and the Northern date expansion in one line.
-
-See [accuracy.md](accuracy.md) for the methodology shared with the Southern
-figures, and [reverse-engineering.md](reverse-engineering.md) for how the
-Iparrahotsa oracle was captured.
+[Accuracy](accuracy.md) gives the parity threshold and the known differences.
 
 ---
-[← Versions](versions.md) · [Home](README.md) · [Architecture →](architecture.md)
+[← Versions](versions.md) · [Home](index.md) · [Architecture →](architecture.md)
