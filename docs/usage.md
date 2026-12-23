@@ -1,77 +1,146 @@
-# Usage
+# Phonemize text
 
-## The `phonemize` function
+<!-- agent-hint
+covers: how to call phonemize and the command line, and what they do not do
+source: ahotts_g2p/__init__.py, ahotts_g2p/__main__.py, ahotts_g2p/notation.py
+generated: no
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/usage.md
+see: versions.md
+-->
+
+This page shows how to call the function and the command line, and where the output is wrong.
+
+## Example
 
 ```python
 from ahotts_g2p import phonemize
 
-phonemize(text, lang="eu", version="modern", dialect="standard") -> str
+print(phonemize("Hola mundo.", lang="es"))
+print(phonemize("Kaixo mundua.", version="classic"))
+print(phonemize("bürü", dialect="northern"))
 ```
 
-- **`text`** -- input text. Numbers (`1870`), ordinals (`1870.`), number +
-  declension suffix (`1870eko`, `22an`) and roman numerals are expanded to
-  number words. Punctuation (`.,!?;:`) is kept as separate tokens in `modern`.
-- **`lang`** -- target language: `"eu"` (Basque) or `"es"` (Spanish).
-- **`version`** -- AhoTTS engine to emulate: `"classic"` (the original engine,
-  used by the HiTZ VITS voices) or `"modern"` (the default; the StyleTTS-era
-  build that phonemized HiTZ/StyleTTS2-eu). Each emulates a distinct engine
-  generation. See [versions.md](versions.md).
-- **`dialect`** -- Basque dialect: `"standard"` (default, Southern) or
-  `"northern"` (Iparralde / Iparrahotsa). `"northern"` is Basque-only and
-  ignores `version` (it is a single `classic`-lineage fork). See [dialects.md](dialects.md).
+```text
+Ola mUndo .
+kajʃO mundUa
+byʁy
+```
 
-Returns the AhoTTS **single-char IPA training string**: space-separated tokens
-(one per word), stressed vowels prefixed, and multi-char phonemes folded to
-single characters.
+## Install
+
+```bash
+uv pip install --prerelease=allow ahotts-g2p
+```
+
+The package needs Python 3.10 or later. Its one dependency is `scriptconv`. The AhoTTS dictionaries are inside the package, so there is no download.
+
+To install from source with the tests:
+
+```bash
+git clone https://github.com/TigreGotico/ahotts-g2p
+cd ahotts-g2p
+uv venv
+uv pip install --prerelease=allow -e '.[test]'
+.venv/bin/pytest -q
+```
+
+## The function
+
+```
+phonemize(text, lang="eu", version="modern", dialect="standard", alphabet="native")
+```
+
+| Argument | Values | Effect |
+| :--- | :--- | :--- |
+| `lang` | `eu`, `es` | Basque or Spanish. |
+| `version` | `modern`, `classic` | The AhoTTS engine. See [Versions](versions.md). |
+| `dialect` | `standard`, `northern` | `northern` is for Basque only, and it ignores `version`. See [Dialects](dialects.md). |
+| `alphabet` | `native`, `ipa`, `x-sampa` | The notation of the output. |
+
+The result is one string with a space between words. An unsupported `lang`, `version`, `dialect` or `alphabet` raises `ValueError`.
+
+`version="modern"` keeps punctuation as separate tokens. `version="classic"` and the Northern dialect drop it.
+
+In Basque text, the engine expands whole numbers, numbers with a case suffix (`1870eko`, `22an`), decimals with a comma, and Roman numerals:
 
 ```python
-phonemize("Bai.")                              # 'bAj .'  (eu, modern default)
-phonemize("Ez, horrek ez du balio!")           # 'Eʂ , Orek eʂ tU βalIo !'
-phonemize("Kaixo mundua.", "eu", "classic")    # 'kajʃO mundUa'  (no punct in classic)
-phonemize("Hola mundo.", "es", "classic")      # 'Ola mUndo'
-phonemize("Hola mundo.", "es", "modern")       # 'Ola mUndo .'
-
-# Northern (Iparralde / Iparrahotsa) Basque dialect
-phonemize("hori horrek", "eu", dialect="northern")   # 'hOɾi hoʁEk'
-phonemize("bürü", "eu", dialect="northern")          # 'byʁy'
+print(phonemize("22an"))
+print(phonemize("XXI", version="classic"))
 ```
 
-## SAMPA -> IPA table
+```text
+Oɣejta βiAn
+oɣEjta βatɡAren
+```
+
+## Output alphabets
+
+The `native` alphabet is the training format of AhoTTS voice models. It uses one character for each phoneme. `ipa` gives plain IPA with the stress mark `ˈ`. `x-sampa` is converted from that IPA by `scriptconv`.
+
+```python
+print(phonemize("Bai.", alphabet="ipa"))
+print(phonemize("Kaixo mundua", version="classic", alphabet="x-sampa"))
+```
+
+```text
+bˈaj .
+kajS"o mund"ua
+```
+
+Use only these three. `SUPPORTED_ALPHABETS` also lists `arpa`, `lexique`, `kirshenbaum`, `cotovia`, `rfe` and `halabi`. They raise `ValueError` on common Basque and Spanish words. `x-sampa` also raises `ValueError` on the nasal vowels of some French names in the Northern dialect.
+
+In the `native` alphabet, a capital vowel is stressed, `C` is `tʃ`, `V` is `ts` and `P` is `tʂ`. The table also reserves `H`, `K` and `T` for the aspirated stops `pʰ`, `kʰ` and `tʰ`. No row of the test corpora has these three.
+
+The module also exports `SAMPA_TO_IPA`, the ordered map from SAMPA to IPA that the pipeline uses:
 
 ```python
 from ahotts_g2p import SAMPA_TO_IPA
-SAMPA_TO_IPA["tS"]   # 'tʃ'
-SAMPA_TO_IPA["s`"]   # 'ʂ'
+
+print(SAMPA_TO_IPA["tS"], SAMPA_TO_IPA["s`"])
 ```
 
-This `OrderedDict` is the same mapping the pipeline uses internally, exposed
-for callers that work in SAMPA.
+```text
+tʃ ʂ
+```
 
 ## Command line
 
 ```bash
-# single string
-python -m ahotts_g2p "Kaixo mundua"
+ahotts-g2p "Kaixo mundua"
+# kajʃO mundUa
 
-# a file via stdin (one sentence per line)
-cat sentences.txt | python -m ahotts_g2p
+python -m ahotts_g2p --alphabet x-sampa "Kaixo mundua"
+# kajS"o mund"ua
 
-# the console-script entry point (after install)
-ahotts-g2p "Bai eta ez."
+echo "Kaixo mundua" | ahotts-g2p
+# kajʃO mundUa
 ```
 
-## Batch a dataset file
+With no text argument, the command reads one sentence from each line of standard input. The options are `--lang`, `--version`, `--dialect` and `--alphabet`.
 
-`ID|text` lines (LJSpeech / StyleTTS2 style) keep the ID and phonemize the
-text field:
+The script `examples/batch_file.py` reads a file of `ID|text` lines and writes `ID|phonemes` lines. It keeps only the second field:
 
 ```bash
 python examples/batch_file.py metadata.txt metadata_phonemes.txt
 ```
 
-## Error handling
+## Limits
 
-Unsupported `lang` (anything but `eu`/`es`) or `version` (anything but
-`classic`/`modern`) raises `ValueError` with a message pointing at what is
-supported. This lets you pin a language/version and get a clear failure rather
-than silent wrong output.
+With `lang="es"` and `version="modern"`, a number that expands to several words cuts the end of the sentence. The output has one group for each word of the source text, so the last words are lost, ordinary words included:
+
+```python
+print(phonemize("1975 fue", lang="es"))
+print(phonemize("1975 fue", lang="es", version="classic"))
+```
+
+```text
+mIl noβeθjEntos
+mIl noβeθjEntos setEnta i θInko fwE
+```
+
+The reference engine does the same. Write Spanish numbers as words, or use `version="classic"`.
+
+In Basque, a number with a final full stop (`3. mailan`) is not read as an ordinal. Write ordinals as words.
+
+---
+[Home](index.md) · [Versions →](versions.md)
