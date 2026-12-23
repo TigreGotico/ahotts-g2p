@@ -4,7 +4,7 @@
 covers: how to select the Northern dialect and what it changes
 source: ahotts_g2p/versions.py, ahotts_g2p/g2p.py
 generated: no
-verify: python -c "from ahotts_g2p import phonemize as p; assert p('egin zuen', dialect='northern') == 'eɣIn swen' and p('bortitz bat', dialect='northern') == 'boʁtIV bAt'"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/dialects.md
 see: architecture.md
 -->
 
@@ -33,19 +33,37 @@ The symbols are the characters of the `native` alphabet. `C` is `tʃ`, `V` is `t
 
 | Spelling or feature | Southern | Northern |
 | :--- | :--- | :--- |
-| `h` | silent | `h` (`ekharri` gives `ekAʁi`) |
+| `h` | silent | `h` (`hori` gives `hOɾi`), but silent inside a word after `p`, `k`, `l`, `n`, `c`, `t` or `r` (`ekharri` gives `ekAʁi`) |
 | `ü` | `u` | `y` (`bürü` gives `byʁy`) |
 | `u` + `e` | two vowels (`ʂuEn`) | a glide (`swEn`) |
-| strong `r` | `r` | `ʁ` |
+| strong `r` | `r` | `ʁ`, but `ur` and `zur` keep the tap `ɾ` (`ur da` gives `Uɾ dA`) |
 | `s` | `s` | `ʂ` |
 | `z` | `ʂ` | `s` |
 | `ts` | `V` | `P` |
 | `tz` | `P` | `V` |
 | `c` before `e` or `i` | `θ` | `ʂ` |
 | `ch` | `C` | `ʃ` |
-| `y` | `ʝ` | `ɟ` |
+| `y`, `j` and `dd` between vowels | `ʝ` (`oddo` gives `oʝO`) | `ɟ` (`oɟO`). In other positions, both engines give `ɟ` (`yoga` gives `ɟoɣA`). |
 | `n` or `l` after `i`, before a vowel | `ɲ`, `ʎ` | `n`, `l` |
 | word-final affricate before a consonant | `tz` and `st` reduce | the affricate stays (`bortitz bat` gives `boʁtIV bAt`) |
+
+The script prints Southern and Northern output for some of these rows:
+
+```python
+for word in ["hori", "ekharri", "anhitz", "erho", "ur da", "zur da", "oddo", "yoga"]:
+    print(word, "|", phonemize(word, version="classic"), "|", phonemize(word, dialect="northern"))
+```
+
+```text
+hori | Oɾi | hOɾi
+ekharri | ekAri | ekAʁi
+anhitz | anIP | anIV
+erho | erO | eʁO
+ur da | Ur dA | Uɾ dA
+zur da | ʂUr dA | sUɾ dA
+oddo | oʝO | oɟO
+yoga | ɟoɣA | ɟoɣA
+```
 
 The Northern engine also rewrites the French spelling `tch` to `tx`. Stress uses the accentual-group rules of `classic` with the Northern dictionary. Because `u` + `e` is one syllable, short verbs such as `zuen` lose the accent after a conjugated verb: `egin zuen` gives `eɣIn swen`, and the Southern engine gives `eɣIn ʂuEn`.
 

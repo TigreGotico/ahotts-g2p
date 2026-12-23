@@ -4,7 +4,7 @@
 covers: which engine version a voice needs and how the two differ
 source: ahotts_g2p/versions.py, ahotts_g2p/__init__.py
 generated: no
-verify: python -c "from ahotts_g2p import phonemize as p; assert p('horrek', version='classic') == 'orEk' and p('horrek') == 'Orek' and p('hori', version='classic') == 'Oɾi'"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/versions.md && python -c "import re; from ahotts_g2p import phonemize as p; R=re.findall(r'(?m)^. \x60(\w+)\x60 . \x60(\S+)\x60.*? . \x60(\S+)\x60',open('docs/versions.md').read()); assert len(R)==6 and all(p(w,version='classic')==c and p(w)==m for w,c,m in R)"
 see: dialects.md
 -->
 
@@ -29,7 +29,7 @@ Orek
 | Version | Upstream source | Consuming model | Basque dict | Distinctive behaviour |
 |---|---|---|---|---|
 | **`classic`** | [aholab/AhoTTS](https://github.com/aholab/AhoTTS), original engine, complete public C++ source | **HiTZ VITS** voices | original `eu_dicc` | dictionary `STR_MRK` stress through the accentual-group machinery, vowel offglides (`au` -> `aw`, `ai` -> `aj`) |
-| **`modern`** | [arrandi/phonemizer-eus-esp](https://huggingface.co/spaces/arrandi/phonemizer-eus-esp) -- `modulo1y2` + `eu_phonemizer.py` wrapper | [**HiTZ/StyleTTS2-eu**](https://huggingface.co/HiTZ) | `eu_dicc_20250326` | dictionary `STR_MRK` stress like `classic` but from the newer dictionary, plus a silent-`h` stress shift, `ʝ` palatalisation, and punctuation emitted as separate tokens |
+| **`modern`** | [arrandi/phonemizer-eus-esp](https://huggingface.co/spaces/arrandi/phonemizer-eus-esp) -- `modulo1y2` + `eu_phonemizer_v2.py` wrapper | [**HiTZ/StyleTTS2-eu**](https://huggingface.co/HiTZ) | `eu_dicc_20250326` | dictionary `STR_MRK` stress like `classic` but from the newer dictionary, plus a silent-`h` stress shift, `ʝ` palatalisation, and punctuation emitted as separate tokens |
 
 `pyAhoTTS` builds the `classic` engine from
 [ekaitz-zarraga/AhoTTS](https://github.com/ekaitz-zarraga/AhoTTS), a packaging

@@ -4,7 +4,7 @@
 covers: what ahotts-g2p does, how to install it and how to run it
 source: ahotts_g2p/__init__.py, pyproject.toml
 generated: no
-verify: python -c "from ahotts_g2p import phonemize as p; assert p('Bai.') == 'bAj .' and p('Kaixo mundua', version='classic') == 'kajʃO mundUa' and p('hori horrek', dialect='northern') == 'hOɾi hoʁEk' and p('Bai.', alphabet='ipa') == 'bˈaj .'"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" README.md
 see: docs/index.md
 -->
 

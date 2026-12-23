@@ -4,7 +4,7 @@
 covers: how text becomes phonemes and how the dictionary is read
 source: ahotts_g2p/g2p.py, ahotts_g2p/dict_hdic.py, ahotts_g2p/phones.py
 generated: no
-verify: python -c "import ahotts_g2p.g2p as g, ahotts_g2p.phones as ph; assert ph.MULTI['tʃ'] == 'C' and callable(g.syllabify) and callable(g._agrp_stress)"
+verify: python -c "import re,pathlib as l,ahotts_g2p.g2p as g; t=open('docs/architecture.md').read(); M=set(re.findall(r'(?m)^\| \x60(\w+)\x60 .',t)); F=re.findall(r'(?m)^### .*\(\x60(\w+)\x60\)',t); assert M=={p.stem for p in l.Path('ahotts_g2p').glob('*.py')}-{'__main__','version'} and len(F)==3 and all(callable(getattr(g,f)) for f in F)"
 see: accuracy.md
 -->
 

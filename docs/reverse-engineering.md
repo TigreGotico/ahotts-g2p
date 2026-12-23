@@ -4,7 +4,7 @@
 covers: which AhoTTS source and binary each engine version follows
 source: ahotts_g2p/versions.py
 generated: no
-verify: python -c "from ahotts_g2p import phonemize as p; assert p('hori', version='classic') == 'Oɾi' and p('hori') == 'oɾi' and p('hizkuntza') == 'IʂkunPa'"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/reverse-engineering.md
 see: licensing.md
 -->
 
@@ -12,6 +12,24 @@ AhoTTS ships as several binaries built from related source trees, and different
 released models were phonemized by different binaries. This page maps the binaries: which source produced each binary, which binary phonemized each
 model, and how each version's signature is identified. It is the factual basis
 for the version definitions in [versions.md](versions.md).
+
+## Example
+
+Two words tell the engines apart:
+
+```python
+from ahotts_g2p import phonemize
+
+for version in ("classic", "modern"):
+    print(version, phonemize("hori", version=version), phonemize("horrek", version=version))
+```
+
+```text
+classic Oɾi orEk
+modern oɾi Orek
+```
+
+## Names
 
 The public API exposes two engines, `classic` and `modern`. They sit on a real
 chronological lineage of three generations. `classic` is the original,
@@ -30,7 +48,7 @@ passes to `phonemize(..., version=...)`.
 | ekaitz | [ekaitz-zarraga/AhoTTS](https://github.com/ekaitz-zarraga/AhoTTS) | a packaging fork of the original `aholab/AhoTTS` (CMake/portability only, no algorithmic change), what `pyAhoTTS` builds |
 | ahoNT | [hitz-zentroa/ahoNT](https://github.com/hitz-zentroa/ahoNT) | Python wrapper + prebuilt `modulo1y2.so` (es/eu/gl/ca). No C source. |
 | aHoTTS | [hitz-zentroa/aHoTTS](https://github.com/hitz-zentroa/aHoTTS) | VITS synth wrapper + prebuilt `ahotts/tts`. No C source. |
-| arrandi | [arrandi/phonemizer-eus-esp](https://huggingface.co/spaces/arrandi/phonemizer-eus-esp) | prebuilt `modulo1y2` (es/eu) + `eu_dicc_20250326.dic` + `eu_phonemizer.py` wrapper. No C source. |
+| arrandi | [arrandi/phonemizer-eus-esp](https://huggingface.co/spaces/arrandi/phonemizer-eus-esp) | prebuilt `modulo1y2` (es/eu) + `eu_dicc_20250326.dic` + `eu_phonemizer_v2.py` wrapper. No C source. |
 | ahotts_common | *not public* | the internal modern core behind ahoNT / aHoTTS / arrandi / the rewrite |
 | Iparrahotsa | [aholab/AhoTTS_Iparrahotsa](https://github.com/aholab/AhoTTS_Iparrahotsa) | the **Northern (Iparralde) dialect** fork of the `classic` engine, with `PhTIparralde` enabled and a Northern `eu_dicc`. Complete public C++ source. Off the `classic`->`modern` line. |
 

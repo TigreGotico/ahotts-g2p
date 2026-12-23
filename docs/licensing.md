@@ -4,7 +4,7 @@
 covers: the licences of this package, of the AhoTTS code and of the AhoTTS data
 source: LICENSE, pyproject.toml
 generated: no
-verify: grep -qF 'license = { text = "GPL-3.0-or-later" }' pyproject.toml && grep -q "Version 3, 29 June 2007" LICENSE
+verify: python -c "import re,tomllib; t=open('docs/licensing.md').read(); L=tomllib.load(open('pyproject.toml','rb'))['project']['license']['text']; assert re.search(r'\x60pyproject.toml\x60 declares \x60'+re.escape(L)+r'\x60',t) and re.search(r'[G]NU General Public License version 3\b',t) and 'Version 3, 29 June 2007' in open('LICENSE').read()"
 see: index.md
 -->
 

@@ -4,7 +4,7 @@
 covers: how to call phonemize and the command line, and what they do not do
 source: ahotts_g2p/__init__.py, ahotts_g2p/__main__.py, ahotts_g2p/notation.py
 generated: no
-verify: python -c "from ahotts_g2p import phonemize as p; assert p('Hola mundo.', lang='es') == 'Ola mUndo .' and p('bürü', dialect='northern') == 'byʁy' and p('Kaixo mundua', version='classic', alphabet='x-sampa') == 'kajS\"o mund\"ua'"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/usage.md
 see: versions.md
 -->
 
@@ -46,7 +46,7 @@ uv pip install --prerelease=allow -e '.[test]'
 
 ## The function
 
-```python
+```
 phonemize(text, lang="eu", version="modern", dialect="standard", alphabet="native")
 ```
 
@@ -89,6 +89,8 @@ kajS"o mund"ua
 
 Use only these three. `SUPPORTED_ALPHABETS` also lists `arpa`, `lexique`, `kirshenbaum`, `cotovia`, `rfe` and `halabi`. They raise `ValueError` on common Basque and Spanish words. `x-sampa` also raises `ValueError` on the nasal vowels of some French names in the Northern dialect.
 
+In the `native` alphabet, a capital vowel is stressed, `C` is `tʃ`, `V` is `ts` and `P` is `tʂ`. The table also reserves `H`, `K` and `T` for the aspirated stops `pʰ`, `kʰ` and `tʰ`. No row of the test corpora has these three.
+
 The module also exports `SAMPA_TO_IPA`, the ordered map from SAMPA to IPA that the pipeline uses:
 
 ```python
@@ -124,8 +126,21 @@ python examples/batch_file.py metadata.txt metadata_phonemes.txt
 
 ## Limits
 
-- With `lang="es"` and `version="modern"`, a number that expands to several words loses all words but the first. `1870` gives `mIl`. Write Spanish numbers as words, or use `version="classic"`.
-- In Basque, a number with a final full stop (`3. mailan`) is not read as an ordinal. Write ordinals as words.
+With `lang="es"` and `version="modern"`, a number that expands to several words cuts the end of the sentence. The output has one group for each word of the source text, so the last words are lost, ordinary words included:
+
+```python
+print(phonemize("1975 fue", lang="es"))
+print(phonemize("1975 fue", lang="es", version="classic"))
+```
+
+```text
+mIl noβeθjEntos
+mIl noβeθjEntos setEnta i θInko fwE
+```
+
+The reference engine does the same. Write Spanish numbers as words, or use `version="classic"`.
+
+In Basque, a number with a final full stop (`3. mailan`) is not read as an ordinal. Write ordinals as words.
 
 ---
 [Home](index.md) · [Versions →](versions.md)
