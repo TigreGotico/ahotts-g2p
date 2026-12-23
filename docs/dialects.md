@@ -43,7 +43,7 @@ The symbols are the characters of the `native` alphabet. `C` is `tʃ`, `V` is `t
 | `tz` | `P` | `V` |
 | `c` before `e` or `i` | `θ` | `ʂ` |
 | `ch` | `C` | `ʃ` |
-| `y`, `j` and `dd` between vowels | `ʝ` (`oddo` gives `oʝO`) | `ɟ` (`oɟO`). Both engines give `ɟ` for `y` and `j` at the start of a word (`yoga` gives `ɟoɣA`), for `j` after `n` or `l` (`anjel` gives `anɟEl`), and for `dd` after `n` (`onddo` gives `onɟO`). |
+| `y`, `j` and `dd` between vowels | `ʝ` (`oddo` gives `oʝO`) | `ɟ` (`oɟO`). The space between two words does not count: `eta jan` gives `eta ʝAn` in Southern and `eta ɟAn` in Northern. Both engines give `ɟ` for `y` and `j` before a vowel at the start of the text (`yoga` gives `ɟoɣA`), for `j` after `n` or `l` (`anjel` gives `anɟEl`), and for `dd` after `n` (`onddo` gives `onɟO`). |
 | `n` or `l` after `i`, before a vowel | `ɲ`, `ʎ` | `n`, `l` |
 | word-final affricate before a consonant | `tz` and `st` reduce | the affricate stays (`bortitz bat` gives `boʁtIV bAt`) |
 
