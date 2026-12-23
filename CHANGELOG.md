@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2a2](https://github.com/TigreGotico/ahotts-g2p/tree/0.2.2a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/ahotts-g2p/compare/0.2.2a1...0.2.2a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#11](https://github.com/TigreGotico/ahotts-g2p/pull/11) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.2a1](https://github.com/TigreGotico/ahotts-g2p/tree/0.2.2a1) (2026-08-03)
 
 [Full Changelog](https://github.com/TigreGotico/ahotts-g2p/compare/0.2.1a1...0.2.2a1)
@@ -31,6 +39,14 @@
 **Merged pull requests:**
 
 - docs: rewrite README in Simplified Technical English [\#3](https://github.com/TigreGotico/ahotts-g2p/pull/3) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.1.0](https://github.com/TigreGotico/ahotts-g2p/tree/0.1.0) (2026-06-18)
+
+[Full Changelog](https://github.com/TigreGotico/ahotts-g2p/compare/0.1.0a2...0.1.0)
+
+## [0.1.0a2](https://github.com/TigreGotico/ahotts-g2p/tree/0.1.0a2) (2026-06-18)
+
+[Full Changelog](https://github.com/TigreGotico/ahotts-g2p/compare/ffb5b1d873eea9d1df2104dc48fe3a1b9a0d590b...0.1.0a2)
 
 
 
